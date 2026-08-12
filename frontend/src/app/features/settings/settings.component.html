@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="page-head">
+    <h1>{{ 'settingsTitle' | t }}</h1>
+    <p>{{ 'settingsSubtitle' | t }}</p>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <section class="panel">
+      <div class="section-head">
+        <span>◎</span>
+        <div>
+          <h2>{{ 'profile' | t }}</h2>
+          <p>{{ auth.user()?.email }}</p>
+        </div>
+      </div>
+      <div class="fields">
+        <label
+          ><span>{{ 'displayName' | t }}</span
+          ><input formControlName="displayName"
+        /></label>
+        <label
+          ><span>{{ 'language' | t }}</span
+          ><select formControlName="language">
+            <option value="FR">{{ 'french' | t }}</option>
+            <option value="EN">{{ 'english' | t }}</option>
+          </select></label
+        >
+        <label class="wide"
+          ><span>{{ 'timezone' | t }}</span
+          ><select formControlName="timezone">
+            <option value="Europe/Paris">Europe / Paris</option>
+            <option value="Europe/London">Europe / London</option>
+            <option value="America/New_York">America / New York</option>
+            <option value="Asia/Tokyo">Asia / Tokyo</option>
+          </select></label
+        >
+      </div>
+    </section>
+    <section class="panel alert-panel">
+      <div>
+        <span class="mail">✉</span>
+        <div>
+          <h2>{{ 'emailAlerts' | t }}</h2>
+          <p>{{ 'emailAlertsBody' | t }}</p>
+        </div>
+      </div>
+      <label class="toggle"
+        ><input formControlName="emailNotificationsEnabled" type="checkbox" /><span></span
+      ></label>
+    </section>
+    <div class="actions">
+      <button class="signout" type="button" (click)="auth.logout()">{{ 'signOut' | t }}</button
+      ><button class="save" type="submit" [disabled]="saving()">
+        {{ (saving() ? 'saving' : 'save') | t }}
+      </button>
+    </div>
+  </form>
+</div>

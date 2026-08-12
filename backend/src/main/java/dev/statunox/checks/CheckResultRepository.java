@@ -11,28 +11,35 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CheckResultRepository extends JpaRepository<CheckResult, UUID> {
-    Page<CheckResult> findAllByMonitorIdOrderByCheckedAtDesc(UUID monitorId, Pageable pageable);
+  Page<CheckResult> findAllByMonitorIdOrderByCheckedAtDesc(UUID monitorId, Pageable pageable);
 
-    @Query("""
-        select c from CheckResult c
-        where c.monitor.id = :monitorId and c.checkedAt >= :since
-        order by c.checkedAt
-        """)
-    List<CheckResult> findForMonitorSince(@Param("monitorId") UUID monitorId, @Param("since") Instant since);
+  @Query(
+      """
+      select c from CheckResult c
+      where c.monitor.id = :monitorId and c.checkedAt >= :since
+      order by c.checkedAt
+      """)
+  List<CheckResult> findForMonitorSince(
+      @Param("monitorId") UUID monitorId, @Param("since") Instant since);
 
-    @Query("""
-        select c from CheckResult c
-        where c.monitor.user.id = :userId and c.checkedAt >= :since
-        order by c.checkedAt
-        """)
-    List<CheckResult> findForUserSince(@Param("userId") UUID userId, @Param("since") Instant since);
+  @Query(
+      """
+      select c from CheckResult c
+      where c.monitor.user.id = :userId and c.checkedAt >= :since
+      order by c.checkedAt
+      """)
+  List<CheckResult> findForUserSince(@Param("userId") UUID userId, @Param("since") Instant since);
 
-    @Query("select count(c) from CheckResult c where c.monitor.id = :monitorId and c.checkedAt >= :since")
-    long countExecuted(@Param("monitorId") UUID monitorId, @Param("since") Instant since);
+  @Query(
+      "select count(c) from CheckResult c where c.monitor.id = :monitorId and c.checkedAt >="
+          + " :since")
+  long countExecuted(@Param("monitorId") UUID monitorId, @Param("since") Instant since);
 
-    @Query("select count(c) from CheckResult c where c.monitor.id = :monitorId and c.checkedAt >= :since and c.available = true")
-    long countSuccessful(@Param("monitorId") UUID monitorId, @Param("since") Instant since);
+  @Query(
+      "select count(c) from CheckResult c where c.monitor.id = :monitorId and c.checkedAt >= :since"
+          + " and c.available = true")
+  long countSuccessful(@Param("monitorId") UUID monitorId, @Param("since") Instant since);
 
-    @Modifying
-    long deleteByCheckedAtBefore(Instant cutoff);
+  @Modifying
+  long deleteByCheckedAtBefore(Instant cutoff);
 }

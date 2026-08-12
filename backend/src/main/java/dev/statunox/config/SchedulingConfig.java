@@ -7,5 +7,4 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Configuration
 @EnableScheduling
 @ConditionalOnProperty(name = "statunox.scheduling.enabled", matchIfMissing = true)
-public class SchedulingConfig {
-}
+public class SchedulingConfig {}

@@ -1,0 +1,45 @@
+<div
+  class="chart"
+  role="img"
+  [attr.aria-label]="
+    points.length ? i18n.translate('responseEvolution') : i18n.translate('noChartData')
+  "
+>
+  @if (plot.length > 0) {
+    <div class="axis">
+      @for (value of axisValues; track value) {
+        <span>{{ value }}</span>
+      }
+    </div>
+    <svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6E8BFF" stop-opacity=".34" />
+          <stop offset="1" stop-color="#6E8BFF" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g class="grid">
+        <line x1="0" y1="20" x2="800" y2="20" />
+        <line x1="0" y1="80" x2="800" y2="80" />
+        <line x1="0" y1="140" x2="800" y2="140" />
+        <line x1="0" y1="200" x2="800" y2="200" />
+      </g>
+      <path class="area" [attr.fill]="'url(#' + gradientId + ')'" [attr.d]="areaPath" />
+      <path class="line" [attr.d]="linePath" />
+      @for (point of plot; track point.timestamp) {
+        @if (point.availability < 100) {
+          <circle class="failure" [attr.cx]="point.x" [attr.cy]="point.y" r="5" />
+        }
+      }
+      <circle class="last" [attr.cx]="lastPoint.x" [attr.cy]="lastPoint.y" r="5" />
+      <circle class="halo" [attr.cx]="lastPoint.x" [attr.cy]="lastPoint.y" r="11" />
+    </svg>
+    <div class="labels">
+      @for (label of labels; track label) {
+        <span>{{ label }}</span>
+      }
+    </div>
+  } @else {
+    <div class="empty">{{ i18n.translate('noChartData') }}</div>
+  }
+</div>

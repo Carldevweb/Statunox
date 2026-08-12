@@ -7,23 +7,23 @@ import dev.statunox.common.api.ApiException;
 import org.junit.jupiter.api.Test;
 
 class SafeUrlValidatorTest {
-    private final SafeUrlValidator validator = new SafeUrlValidator();
+  private final SafeUrlValidator validator = new SafeUrlValidator();
 
-    @Test
-    void rejectsNonHttpProtocols() {
-        assertThrows(ApiException.class, () -> validator.validate("file:///etc/passwd"));
-        assertThrows(ApiException.class, () -> validator.validate("ftp://example.com/file"));
-    }
+  @Test
+  void rejectsNonHttpProtocols() {
+    assertThrows(ApiException.class, () -> validator.validate("file:///etc/passwd"));
+    assertThrows(ApiException.class, () -> validator.validate("ftp://example.com/file"));
+  }
 
-    @Test
-    void rejectsLoopbackAndPrivateDestinations() {
-        assertThrows(ApiException.class, () -> validator.validate("http://127.0.0.1"));
-        assertThrows(ApiException.class, () -> validator.validate("http://10.0.0.1"));
-        assertThrows(ApiException.class, () -> validator.validate("http://[::1]"));
-    }
+  @Test
+  void rejectsLoopbackAndPrivateDestinations() {
+    assertThrows(ApiException.class, () -> validator.validate("http://127.0.0.1"));
+    assertThrows(ApiException.class, () -> validator.validate("http://10.0.0.1"));
+    assertThrows(ApiException.class, () -> validator.validate("http://[::1]"));
+  }
 
-    @Test
-    void acceptsPublicHttpsDestination() {
-        assertEquals("https", validator.validate("https://example.com/health").getScheme());
-    }
+  @Test
+  void acceptsPublicHttpsDestination() {
+    assertEquals("https", validator.validate("https://example.com/health").getScheme());
+  }
 }

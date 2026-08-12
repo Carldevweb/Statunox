@@ -6,11 +6,15 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(name = "statunox.notifications.provider", havingValue = "log", matchIfMissing = true)
+@ConditionalOnProperty(
+    name = "statunox.notifications.provider",
+    havingValue = "log",
+    matchIfMissing = true)
 public class LogEmailProvider implements EmailProvider {
-    private static final Logger log = LoggerFactory.getLogger(LogEmailProvider.class);
-    @Override
-    public void send(String recipient, String subject, String textBody, String htmlBody) {
-        log.info("notification_provider=log recipient={} subject={}", recipient, subject);
-    }
+  private static final Logger log = LoggerFactory.getLogger(LogEmailProvider.class);
+
+  @Override
+  public void send(String recipient, String subject, String textBody, String htmlBody) {
+    log.info("notification_provider=log recipient={} subject={}", recipient, subject);
+  }
 }

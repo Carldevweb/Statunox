@@ -4,7 +4,9 @@ test('landing page exposes the primary conversion journey', async ({ page }) => 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('link', { name: 'Statunox' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const registration = page.getByRole('link', { name: /Start for free|Commencer gratuitement/ }).first();
+  const registration = page
+    .getByRole('link', { name: /Start for free|Commencer gratuitement/ })
+    .first();
   await expect(registration).toBeVisible();
   await registration.click();
   await expect(page).toHaveURL(/\/register$/);

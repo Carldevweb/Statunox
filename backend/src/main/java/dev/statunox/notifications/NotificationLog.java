@@ -16,42 +16,95 @@ import java.time.Instant;
 @Entity
 @Table(name = "notification_logs")
 public class NotificationLog extends BaseEntity {
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "incident_id", nullable = false)
-    private Incident incident;
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private NotificationType type;
-    @Column(nullable = false, length = 320)
-    private String recipient;
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 2)
-    private Language language;
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private NotificationStatus status = NotificationStatus.PENDING;
-    @Column(nullable = false)
-    private int attempts;
-    @Column(name = "error_message", length = 500)
-    private String errorMessage;
-    @Column(name = "sent_at")
-    private Instant sentAt;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "incident_id", nullable = false)
+  private Incident incident;
 
-    public Incident getIncident() { return incident; }
-    public void setIncident(Incident incident) { this.incident = incident; }
-    public NotificationType getType() { return type; }
-    public void setType(NotificationType type) { this.type = type; }
-    public String getRecipient() { return recipient; }
-    public void setRecipient(String recipient) { this.recipient = recipient; }
-    public Language getLanguage() { return language; }
-    public void setLanguage(Language language) { this.language = language; }
-    public NotificationStatus getStatus() { return status; }
-    public void setStatus(NotificationStatus status) { this.status = status; }
-    public int getAttempts() { return attempts; }
-    public void setAttempts(int attempts) { this.attempts = attempts; }
-    public String getErrorMessage() { return errorMessage; }
-    public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }
-    public Instant getSentAt() { return sentAt; }
-    public void setSentAt(Instant sentAt) { this.sentAt = sentAt; }
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 16)
+  private NotificationType type;
+
+  @Column(nullable = false, length = 320)
+  private String recipient;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 2)
+  private Language language;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 16)
+  private NotificationStatus status = NotificationStatus.PENDING;
+
+  @Column(nullable = false)
+  private int attempts;
+
+  @Column(name = "error_message", length = 500)
+  private String errorMessage;
+
+  @Column(name = "sent_at")
+  private Instant sentAt;
+
+  public Incident getIncident() {
+    return incident;
+  }
+
+  public void setIncident(Incident incident) {
+    this.incident = incident;
+  }
+
+  public NotificationType getType() {
+    return type;
+  }
+
+  public void setType(NotificationType type) {
+    this.type = type;
+  }
+
+  public String getRecipient() {
+    return recipient;
+  }
+
+  public void setRecipient(String recipient) {
+    this.recipient = recipient;
+  }
+
+  public Language getLanguage() {
+    return language;
+  }
+
+  public void setLanguage(Language language) {
+    this.language = language;
+  }
+
+  public NotificationStatus getStatus() {
+    return status;
+  }
+
+  public void setStatus(NotificationStatus status) {
+    this.status = status;
+  }
+
+  public int getAttempts() {
+    return attempts;
+  }
+
+  public void setAttempts(int attempts) {
+    this.attempts = attempts;
+  }
+
+  public String getErrorMessage() {
+    return errorMessage;
+  }
+
+  public void setErrorMessage(String errorMessage) {
+    this.errorMessage = errorMessage;
+  }
+
+  public Instant getSentAt() {
+    return sentAt;
+  }
+
+  public void setSentAt(Instant sentAt) {
+    this.sentAt = sentAt;
+  }
 }
-

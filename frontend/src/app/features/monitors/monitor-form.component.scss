@@ -1,7 +1,191 @@
-.page { max-width:880px; margin:auto; padding:42px clamp(20px,4vw,52px) 70px; }.page-head { display:flex; align-items:flex-start; gap:15px; margin-bottom:28px; }.page-head > a { width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--border); border-radius:10px; color:var(--text); background:var(--surface); text-decoration:none; }.page-head h1 { margin:0 0 7px; font-size:28px; }.page-head p { margin:0; color:var(--muted); font-size:12px; }
-.panel { border:1px solid var(--border); border-radius:16px; background:var(--surface); }.fields { padding:28px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }.wide { grid-column:1/-1; }
-label { display:grid; gap:8px; }label > span,.toggle-row strong { font-size:12px; font-weight:650; }input,select { width:100%; height:52px; padding:0 14px; border:1px solid var(--border); border-radius:10px; outline:0; color:var(--text); background:var(--background); font:13px Inter,sans-serif; }input:focus,select:focus { border:2px solid var(--primary); }input.ng-invalid.ng-touched { border-color:var(--danger); }
-.unit { position:relative; }.unit b { position:absolute; right:14px; top:19px; color:var(--muted); font-size:10px; }.unit input { padding-right:42px; }
-.toggle-row { min-height:76px; padding:16px 0 0; display:flex; align-items:center; justify-content:space-between; gap:20px; border-top:1px solid var(--border); }.toggle-row p { margin:5px 0 0; color:var(--muted); font-size:11px; }.toggle { position:relative; width:40px; height:24px; display:block; }.toggle input { position:absolute; opacity:0; }.toggle span { position:absolute; inset:0; border-radius:999px; background:var(--border); transition:.2s; }.toggle span::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--text); transition:.2s; }.toggle input:checked + span { background:var(--primary); }.toggle input:checked + span::after { transform:translateX(16px); }
-.form-actions { margin-top:20px; display:flex; justify-content:flex-end; gap:12px; }.button { min-width:170px; height:48px; padding:0 22px; display:inline-flex; align-items:center; justify-content:center; border:1px solid transparent; border-radius:10px; color:var(--text); text-decoration:none; font:700 13px Inter,sans-serif; }.button.primary { background:var(--primary); }.button.secondary { border-color:var(--border); background:var(--elevated); }.button:disabled { opacity:.55; }.error { margin-top:14px; padding:12px; border:1px solid rgba(255,107,122,.4); border-radius:10px; color:var(--danger); font-size:11px; }
-@media (max-width:650px) { .page { padding:28px 16px; }.fields { grid-template-columns:1fr; padding:20px 16px; }.wide { grid-column:auto; }.form-actions .button { min-width:0; flex:1; } }
+.page {
+  max-width: 880px;
+  margin: auto;
+  padding: 42px clamp(20px, 4vw, 52px) 70px;
+}
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+.page-head > a {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  text-decoration: none;
+}
+.page-head h1 {
+  margin: 0 0 7px;
+  font-size: 28px;
+}
+.page-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.fields {
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+label {
+  display: grid;
+  gap: 8px;
+}
+label > span,
+.toggle-row strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+input,
+select {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: 0;
+  color: var(--text);
+  background: var(--background);
+  font:
+    13px Inter,
+    sans-serif;
+}
+input:focus,
+select:focus {
+  border: 2px solid var(--primary);
+}
+input.ng-invalid.ng-touched {
+  border-color: var(--danger);
+}
+.unit {
+  position: relative;
+}
+.unit b {
+  position: absolute;
+  right: 14px;
+  top: 19px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.unit input {
+  padding-right: 42px;
+}
+.toggle-row {
+  min-height: 76px;
+  padding: 16px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--border);
+}
+.toggle-row p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.toggle {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  display: block;
+}
+.toggle input {
+  position: absolute;
+  opacity: 0;
+}
+.toggle span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--border);
+  transition: 0.2s;
+}
+.toggle span::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: 0.2s;
+}
+.toggle input:checked + span {
+  background: var(--primary);
+}
+.toggle input:checked + span::after {
+  transform: translateX(16px);
+}
+.form-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.button {
+  min-width: 170px;
+  height: 48px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font:
+    700 13px Inter,
+    sans-serif;
+}
+.button.primary {
+  background: var(--primary);
+}
+.button.secondary {
+  border-color: var(--border);
+  background: var(--elevated);
+}
+.button:disabled {
+  opacity: 0.55;
+}
+.error {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(255, 107, 122, 0.4);
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  .page {
+    padding: 28px 16px;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+    padding: 20px 16px;
+  }
+  .wide {
+    grid-column: auto;
+  }
+  .form-actions .button {
+    min-width: 0;
+    flex: 1;
+  }
+}

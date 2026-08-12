@@ -1,0 +1,135 @@
+<div class="page">
+  @if (error()) {
+    <section class="state" role="alert">
+      <div>!</div>
+      <h1>{{ 'monitorUnavailable' | t }}</h1>
+      <p>{{ 'serviceUnavailableBody' | t }}</p>
+      <a class="button secondary" routerLink="/app/monitors">{{ 'backMonitors' | t }}</a>
+    </section>
+  } @else if (loading() || !monitor()) {
+    <section class="state">{{ 'loading' | t }}</section>
+  } @else {
+    <div class="page-head">
+      <div class="identity">
+        <a class="back" routerLink="/app/monitors">←</a>
+        <div>
+          <div class="title-row">
+            <h1>{{ monitor()!.name }}</h1>
+            <app-status-badge [status]="monitor()!.status" />
+          </div>
+          <a class="url" [href]="monitor()!.url" target="_blank" rel="noopener noreferrer"
+            >{{ monitor()!.url }} ↗</a
+          >
+        </div>
+      </div>
+      <div class="actions">
+        <a class="button secondary" [routerLink]="['/app/monitors', monitor()!.id, 'edit']">{{
+          'editMonitor' | t
+        }}</a>
+        <button
+          class="button primary"
+          type="button"
+          [disabled]="checking() || !monitor()!.enabled"
+          (click)="runNow()"
+        >
+          {{ (checking() ? 'checkingNow' : 'checkNow') | t }}
+        </button>
+      </div>
+    </div>
+    @if (actionError()) {
+      <div class="action-error" role="alert">{{ 'checkFailed' | t }}</div>
+    }
+    <section class="kpi-grid">
+      <article>
+        <span>{{ 'availability30d' | t }}</span
+        ><strong>{{ monitor()!.availability30d }}%</strong>
+      </article>
+      <article>
+        <span>{{ 'averageResponse' | t }}</span
+        ><strong>{{ metrics().averageResponseMs }} ms</strong>
+      </article>
+      <article>
+        <span>{{ 'checks' | t }}</span
+        ><strong>{{ metrics().totalChecks }}</strong>
+      </article>
+      <article>
+        <span>{{ 'lastHttpStatus' | t }}</span
+        ><strong>{{ monitor()!.lastHttpStatus ?? '—' }}</strong>
+      </article>
+    </section>
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2>{{ 'responseEvolution' | t }}</h2>
+          <p>{{ 'realCheckData' | t }}</p>
+        </div>
+        <div class="period">
+          @for (option of periods; track option.value) {
+            <button
+              type="button"
+              [class.active]="period() === option.value"
+              (click)="selectPeriod(option.value)"
+            >
+              {{ option.key | t }}
+            </button>
+          }
+        </div>
+      </div>
+      <app-response-chart
+        gradientId="monitor-chart-area"
+        [points]="metrics().points"
+        [period]="period()"
+      />
+    </section>
+    <section class="panel history">
+      <div class="panel-head">
+        <div>
+          <h2>{{ 'recentChecks' | t }}</h2>
+          <p>{{ 'recentChecksBody' | t }}</p>
+        </div>
+      </div>
+      @if (checks().length === 0) {
+        <div class="empty">{{ 'noChecks' | t }}</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ 'checkedAt' | t }}</th>
+                <th>{{ 'status' | t }}</th>
+                <th>HTTP</th>
+                <th>{{ 'response' | t }}</th>
+                <th>{{ 'details' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (check of checks(); track check.id) {
+                <tr>
+                  <td>{{ formatDate(check.checkedAt) }}</td>
+                  <td>
+                    <span class="result" [class.failed]="!check.available">{{
+                      (check.available ? 'successful' : 'failed') | t
+                    }}</span>
+                  </td>
+                  <td>
+                    <b>{{ check.httpStatus ?? '—' }}</b>
+                  </td>
+                  <td>
+                    <b>{{ check.responseTimeMs ?? '—' }}{{ check.responseTimeMs ? ' ms' : '' }}</b>
+                  </td>
+                  <td class="message">
+                    {{
+                      check.errorCode
+                        ? (i18n.apiErrorKey(check.errorCode, 'CHECK_FAILED') | t)
+                        : '—'
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -8,24 +8,8 @@ import { I18nService, TranslatePipe, TranslationKey } from '../../core/i18n.serv
 @Component({
   selector: 'app-monitor-form',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
-  template: `
-    <div class="page">
-      <div class="page-head"><a routerLink="/app/monitors">←</a><div><h1>{{ (monitorId ? 'editMonitor' : 'newMonitor') | t }}</h1><p>{{ 'monitorsSubtitle' | t }}</p></div></div>
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        <section class="panel fields">
-          <label><span>{{ 'monitorName' | t }}</span><input formControlName="name"></label>
-          <label class="wide"><span>{{ 'url' | t }}</span><input formControlName="url" type="url" placeholder="https://example.com/health"></label>
-          <label><span>{{ 'frequency' | t }}</span><select formControlName="frequencyMinutes"><option [ngValue]="5">5 min</option><option [ngValue]="15">15 min</option><option [ngValue]="30">30 min</option><option [ngValue]="60">60 min</option></select></label>
-          <label><span>{{ 'expectedCode' | t }}</span><input formControlName="expectedStatus" type="number" min="100" max="599"></label>
-          <label><span>{{ 'degradedThreshold' | t }}</span><div class="unit"><input formControlName="degradedThresholdMs" type="number" min="100"><b>ms</b></div></label>
-          <div class="toggle-row wide"><div><strong>{{ 'monitoringEnabled' | t }}</strong><p>{{ 'enabledBody' | t }}</p></div><label class="toggle"><input formControlName="enabled" type="checkbox"><span></span></label></div>
-        </section>
-        @if (error(); as errorKey) { <div class="error" role="alert">{{ errorKey | t }}</div> }
-        <div class="form-actions"><a class="button secondary" routerLink="/app/monitors">{{ 'cancel' | t }}</a><button class="button primary" type="submit" [disabled]="saving()">{{ (saving() ? 'saving' : 'saveMonitor') | t }}</button></div>
-      </form>
-    </div>
-  `,
-  styleUrl: './monitor-form.component.scss'
+  templateUrl: './monitor-form.component.html',
+  styleUrl: './monitor-form.component.scss',
 })
 export class MonitorFormComponent {
   private readonly fb = inject(FormBuilder);
@@ -42,22 +26,30 @@ export class MonitorFormComponent {
     frequencyMinutes: [5, Validators.required],
     expectedStatus: [200, [Validators.required, Validators.min(100), Validators.max(599)]],
     degradedThresholdMs: [1000, [Validators.required, Validators.min(100), Validators.max(60000)]],
-    enabled: [true]
+    enabled: [true],
   });
   constructor() {
-    if (this.monitorId) this.api.monitor(this.monitorId).subscribe(monitor => this.form.patchValue(monitor));
+    if (this.monitorId)
+      this.api.monitor(this.monitorId).subscribe((monitor) => this.form.patchValue(monitor));
   }
   submit(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); this.error.set('formError'); return; }
-    this.saving.set(true); this.error.set(null);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.error.set('formError');
+      return;
+    }
+    this.saving.set(true);
+    this.error.set(null);
     const value = this.form.getRawValue() as MonitorInput;
-    const request = this.monitorId ? this.api.updateMonitor(this.monitorId, value) : this.api.createMonitor(value);
+    const request = this.monitorId
+      ? this.api.updateMonitor(this.monitorId, value)
+      : this.api.createMonitor(value);
     request.subscribe({
       next: () => void this.router.navigate(['/app/monitors']),
       error: (response: HttpErrorResponse) => {
         this.saving.set(false);
         this.error.set(this.i18n.apiErrorKey(response.error?.code));
-      }
+      },
     });
   }
 }

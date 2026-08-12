@@ -8,7 +8,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-statunox} -d ${POSTGRES_DB:-statunox}"]
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-statunox} -d ${POSTGRES_DB:-statunox}']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -16,14 +16,14 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4:9.16
-    profiles: ["dev"]
+    profiles: ['dev']
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?PGADMIN_DEFAULT_PASSWORD must be set}
-      PGADMIN_DISABLE_POSTFIX: "true"
-      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+      PGADMIN_DISABLE_POSTFIX: 'true'
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: 'True'
     ports:
-      - "${PGADMIN_PORT:-5050}:80"
+      - '${PGADMIN_PORT:-5050}:80'
     volumes:
       - pgadmin_data:/var/lib/pgadmin
       - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
@@ -31,7 +31,7 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget --spider -q http://localhost/misc/ping || exit 1"]
+      test: ['CMD-SHELL', 'wget --spider -q http://localhost/misc/ping || exit 1']
       interval: 10s
       timeout: 5s
       retries: 10
@@ -68,7 +68,7 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:8080/actuator/health/readiness || exit 1']
       interval: 10s
       timeout: 5s
       retries: 10
@@ -77,7 +77,7 @@ services:
 
   backend-tests:
     image: maven:3.9-eclipse-temurin-21-alpine
-    profiles: ["test"]
+    profiles: ['test']
     working_dir: /workspace/backend
     command: mvn -B clean test
     environment:
@@ -90,12 +90,12 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "${APP_PORT:-8088}:80"
+      - '${APP_PORT:-8088}:80'
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/healthz || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5

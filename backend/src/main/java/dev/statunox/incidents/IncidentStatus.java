@@ -1,4 +1,6 @@
 package dev.statunox.incidents;
 
-public enum IncidentStatus { OPEN, RESOLVED }
-
+public enum IncidentStatus {
+  OPEN,
+  RESOLVED
+}

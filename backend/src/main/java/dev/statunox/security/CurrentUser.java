@@ -9,15 +9,17 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CurrentUser {
-    private final UserRepository users;
+  private final UserRepository users;
 
-    public CurrentUser(UserRepository users) { this.users = users; }
+  public CurrentUser(UserRepository users) {
+    this.users = users;
+  }
 
-    public UUID id() {
-        return UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
-    }
+  public UUID id() {
+    return UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
+  }
 
-    public User require() {
-        return users.findById(id()).orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND"));
-    }
+  public User require() {
+    return users.findById(id()).orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND"));
+  }
 }

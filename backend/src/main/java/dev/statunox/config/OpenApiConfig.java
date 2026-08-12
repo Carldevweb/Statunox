@@ -10,15 +10,11 @@ import org.springframework.context.annotation.PropertySource;
 @Configuration
 @PropertySource(value = "classpath:api-content/openapi.properties", encoding = "UTF-8")
 public class OpenApiConfig {
-    @Bean
-    OpenAPI statunoxOpenApi(
-        @Value("${statunox.openapi.title}") String title,
-        @Value("${statunox.openapi.version}") String version,
-        @Value("${statunox.openapi.description}") String description
-    ) {
-        return new OpenAPI().info(new Info()
-            .title(title)
-            .version(version)
-            .description(description));
-    }
+  @Bean
+  OpenAPI statunoxOpenApi(
+      @Value("${statunox.openapi.title}") String title,
+      @Value("${statunox.openapi.version}") String version,
+      @Value("${statunox.openapi.description}") String description) {
+    return new OpenAPI().info(new Info().title(title).version(version).description(description));
+  }
 }

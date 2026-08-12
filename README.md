@@ -62,15 +62,15 @@ Le dépôt est organisé ainsi :
 
 ## Modèle de données
 
-| Entité | Rôle et relations principales |
-| --- | --- |
-| `app_users` | Compte, langue, fuseau horaire et préférence de notifications |
-| `monitors` | Appartient à un utilisateur ; URL, code attendu, fréquence et état courant |
-| `check_results` | Appartient à un moniteur ; résultat immuable d'un contrôle |
-| `incidents` | Appartient à un moniteur ; un seul incident ouvert à la fois |
-| `notification_logs` | Trace les tentatives, le fournisseur et l'état d'un envoi |
-| `account_tokens` | Jeton de vérification/réinitialisation haché, expirant et à usage unique |
-| `refresh_sessions` | Session de renouvellement hachée, rotative et révocable |
+| Entité              | Rôle et relations principales                                              |
+| ------------------- | -------------------------------------------------------------------------- |
+| `app_users`         | Compte, langue, fuseau horaire et préférence de notifications              |
+| `monitors`          | Appartient à un utilisateur ; URL, code attendu, fréquence et état courant |
+| `check_results`     | Appartient à un moniteur ; résultat immuable d'un contrôle                 |
+| `incidents`         | Appartient à un moniteur ; un seul incident ouvert à la fois               |
+| `notification_logs` | Trace les tentatives, le fournisseur et l'état d'un envoi                  |
+| `account_tokens`    | Jeton de vérification/réinitialisation haché, expirant et à usage unique   |
+| `refresh_sessions`  | Session de renouvellement hachée, rotative et révocable                    |
 
 Toutes les clés sont des UUID. Les dates sont stockées en UTC. L'isolation des comptes est imposée par les requêtes de dépôt, pas seulement par l'interface.
 
@@ -88,30 +88,30 @@ Ces cinq phases sont implémentées dans l'état actuel du dépôt.
 
 La documentation interactive est disponible sur `/swagger-ui.html`. Les routes métier nécessitent une session, sauf les routes publiques d'authentification et les sondes de santé.
 
-| Domaine | Méthode et route | Usage |
-| --- | --- | --- |
-| Auth | `GET /api/auth/csrf` | Initialise le jeton XSRF |
-| Auth | `POST /api/auth/register` | Crée un compte et sa session |
-| Auth | `POST /api/auth/login` | Ouvre une session |
-| Auth | `POST /api/auth/refresh` | Fait tourner et renouvelle la session |
-| Auth | `POST /api/auth/logout` | Révoque et supprime la session |
-| Auth | `GET /api/auth/me` | Retourne le compte courant |
-| Compte | `POST /api/auth/forgot-password` | Demande un lien de réinitialisation |
-| Compte | `POST /api/auth/reset-password` | Applique un nouveau mot de passe |
-| Compte | `POST /api/auth/verify-email` | Valide l'adresse email |
-| Compte | `POST /api/auth/resend-verification` | Renvoie la vérification |
-| Profil | `PATCH /api/users/me` | Modifie nom, langue, fuseau et emails |
-| Moniteurs | `GET/POST /api/monitors` | Liste paginée et création |
-| Moniteurs | `GET/PUT/DELETE /api/monitors/{id}` | Lecture, modification et suppression |
-| Contrôles | `GET /api/monitors/{id}/checks` | Historique paginé |
-| Contrôles | `POST /api/monitors/{id}/checks` | Lance immédiatement un contrôle |
-| Métriques | `GET /api/monitors/{id}/metrics?period=24h` | Série et agrégats d'un moniteur |
-| Incidents | `GET /api/incidents` | Liste paginée |
-| Incidents | `GET /api/incidents/{id}` | Détail |
-| Dashboard | `GET /api/dashboard/summary` | Agrégats du compte |
-| Dashboard | `GET /api/dashboard/metrics?period=24h` | Série réelle du compte |
-| Temps réel | `GET /api/dashboard/events` | Événements SSE |
-| Exploitation | `GET /actuator/health/readiness` | Sonde de disponibilité |
+| Domaine      | Méthode et route                            | Usage                                 |
+| ------------ | ------------------------------------------- | ------------------------------------- |
+| Auth         | `GET /api/auth/csrf`                        | Initialise le jeton XSRF              |
+| Auth         | `POST /api/auth/register`                   | Crée un compte et sa session          |
+| Auth         | `POST /api/auth/login`                      | Ouvre une session                     |
+| Auth         | `POST /api/auth/refresh`                    | Fait tourner et renouvelle la session |
+| Auth         | `POST /api/auth/logout`                     | Révoque et supprime la session        |
+| Auth         | `GET /api/auth/me`                          | Retourne le compte courant            |
+| Compte       | `POST /api/auth/forgot-password`            | Demande un lien de réinitialisation   |
+| Compte       | `POST /api/auth/reset-password`             | Applique un nouveau mot de passe      |
+| Compte       | `POST /api/auth/verify-email`               | Valide l'adresse email                |
+| Compte       | `POST /api/auth/resend-verification`        | Renvoie la vérification               |
+| Profil       | `PATCH /api/users/me`                       | Modifie nom, langue, fuseau et emails |
+| Moniteurs    | `GET/POST /api/monitors`                    | Liste paginée et création             |
+| Moniteurs    | `GET/PUT/DELETE /api/monitors/{id}`         | Lecture, modification et suppression  |
+| Contrôles    | `GET /api/monitors/{id}/checks`             | Historique paginé                     |
+| Contrôles    | `POST /api/monitors/{id}/checks`            | Lance immédiatement un contrôle       |
+| Métriques    | `GET /api/monitors/{id}/metrics?period=24h` | Série et agrégats d'un moniteur       |
+| Incidents    | `GET /api/incidents`                        | Liste paginée                         |
+| Incidents    | `GET /api/incidents/{id}`                   | Détail                                |
+| Dashboard    | `GET /api/dashboard/summary`                | Agrégats du compte                    |
+| Dashboard    | `GET /api/dashboard/metrics?period=24h`     | Série réelle du compte                |
+| Temps réel   | `GET /api/dashboard/events`                 | Événements SSE                        |
+| Exploitation | `GET /actuator/health/readiness`            | Sonde de disponibilité                |
 
 Les erreurs suivent un format JSON stable avec code HTTP, message, chemin, horodatage et erreurs de validation éventuelles.
 

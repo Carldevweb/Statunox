@@ -21,36 +21,56 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/monitors")
 public class MonitorController {
-    private final MonitorService service;
-    public MonitorController(MonitorService service) { this.service = service; }
+  private final MonitorService service;
 
-    @GetMapping
-    Page<MonitorResponse> list(@RequestParam(defaultValue = "0") int page,
-                               @RequestParam(defaultValue = "20") int size) {
-        return service.list(page, size);
-    }
-    @GetMapping("/{id}")
-    MonitorResponse get(@PathVariable UUID id) { return service.get(id); }
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    MonitorResponse create(@Valid @RequestBody MonitorRequest request) { return service.create(request); }
-    @PutMapping("/{id}")
-    MonitorResponse update(@PathVariable UUID id, @Valid @RequestBody MonitorRequest request) {
-        return service.update(id, request);
-    }
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable UUID id) { service.delete(id); }
-    @GetMapping("/{id}/checks")
-    Page<CheckHistoryItem> history(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
-                                   @RequestParam(defaultValue = "50") int size) {
-        return service.history(id, page, size);
-    }
-    @PostMapping("/{id}/checks")
-    MonitorResponse runNow(@PathVariable UUID id) { return service.runNow(id); }
-    @GetMapping("/{id}/metrics")
-    dev.statunox.checks.CheckMetricsService.MetricsResponse metrics(
-        @PathVariable UUID id, @RequestParam(defaultValue = "24h") String period) {
-        return service.metrics(id, period);
-    }
+  public MonitorController(MonitorService service) {
+    this.service = service;
+  }
+
+  @GetMapping
+  Page<MonitorResponse> list(
+      @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+    return service.list(page, size);
+  }
+
+  @GetMapping("/{id}")
+  MonitorResponse get(@PathVariable UUID id) {
+    return service.get(id);
+  }
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  MonitorResponse create(@Valid @RequestBody MonitorRequest request) {
+    return service.create(request);
+  }
+
+  @PutMapping("/{id}")
+  MonitorResponse update(@PathVariable UUID id, @Valid @RequestBody MonitorRequest request) {
+    return service.update(id, request);
+  }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void delete(@PathVariable UUID id) {
+    service.delete(id);
+  }
+
+  @GetMapping("/{id}/checks")
+  Page<CheckHistoryItem> history(
+      @PathVariable UUID id,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "50") int size) {
+    return service.history(id, page, size);
+  }
+
+  @PostMapping("/{id}/checks")
+  MonitorResponse runNow(@PathVariable UUID id) {
+    return service.runNow(id);
+  }
+
+  @GetMapping("/{id}/metrics")
+  dev.statunox.checks.CheckMetricsService.MetricsResponse metrics(
+      @PathVariable UUID id, @RequestParam(defaultValue = "24h") String period) {
+    return service.metrics(id, period);
+  }
 }

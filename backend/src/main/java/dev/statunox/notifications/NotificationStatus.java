@@ -1,4 +1,7 @@
 package dev.statunox.notifications;
 
-public enum NotificationStatus { PENDING, SENT, FAILED }
-
+public enum NotificationStatus {
+  PENDING,
+  SENT,
+  FAILED
+}

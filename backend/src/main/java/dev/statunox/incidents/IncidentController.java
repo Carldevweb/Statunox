@@ -16,35 +16,56 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/incidents")
 public class IncidentController {
-    private final IncidentRepository incidents;
-    private final CurrentUser currentUser;
-    public IncidentController(IncidentRepository incidents, CurrentUser currentUser) {
-        this.incidents = incidents;
-        this.currentUser = currentUser;
-    }
+  private final IncidentRepository incidents;
+  private final CurrentUser currentUser;
 
-    @GetMapping
-    Page<IncidentResponse> list(@RequestParam(defaultValue = "0") int page,
-                                @RequestParam(defaultValue = "20") int size) {
-        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
+  public IncidentController(IncidentRepository incidents, CurrentUser currentUser) {
+    this.incidents = incidents;
+    this.currentUser = currentUser;
+  }
+
+  @GetMapping
+  Page<IncidentResponse> list(
+      @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+    var pageable =
+        PageRequest.of(
+            Math.max(page, 0),
+            Math.min(Math.max(size, 1), 100),
             Sort.by(Sort.Direction.DESC, "startedAt"));
-        return incidents.findAllByMonitorUserId(currentUser.id(), pageable).map(IncidentResponse::from);
-    }
+    return incidents.findAllByMonitorUserId(currentUser.id(), pageable).map(IncidentResponse::from);
+  }
 
-    @GetMapping("/{id}")
-    IncidentResponse get(@PathVariable UUID id) {
-        return incidents.findByIdAndMonitorUserId(id, currentUser.id()).map(IncidentResponse::from)
-            .orElseThrow(() -> ApiException.notFound("INCIDENT_NOT_FOUND"));
-    }
+  @GetMapping("/{id}")
+  IncidentResponse get(@PathVariable UUID id) {
+    return incidents
+        .findByIdAndMonitorUserId(id, currentUser.id())
+        .map(IncidentResponse::from)
+        .orElseThrow(() -> ApiException.notFound("INCIDENT_NOT_FOUND"));
+  }
 
-    public record IncidentResponse(UUID id, UUID monitorId, String monitorName, IncidentStatus status, String causeCode,
-                                   int expectedStatus, Integer receivedStatus, Instant startedAt, Instant resolvedAt,
-                                   long durationSeconds) {
-        public static IncidentResponse from(Incident incident) {
-            return new IncidentResponse(incident.getId(), incident.getMonitor().getId(),
-                incident.getMonitor().getName(), incident.getStatus(), incident.getCause(),
-                incident.getExpectedStatus(), incident.getReceivedStatus(), incident.getStartedAt(),
-                incident.getResolvedAt(), incident.durationSeconds());
-        }
+  public record IncidentResponse(
+      UUID id,
+      UUID monitorId,
+      String monitorName,
+      IncidentStatus status,
+      String causeCode,
+      int expectedStatus,
+      Integer receivedStatus,
+      Instant startedAt,
+      Instant resolvedAt,
+      long durationSeconds) {
+    public static IncidentResponse from(Incident incident) {
+      return new IncidentResponse(
+          incident.getId(),
+          incident.getMonitor().getId(),
+          incident.getMonitor().getName(),
+          incident.getStatus(),
+          incident.getCause(),
+          incident.getExpectedStatus(),
+          incident.getReceivedStatus(),
+          incident.getStartedAt(),
+          incident.getResolvedAt(),
+          incident.durationSeconds());
     }
+  }
 }

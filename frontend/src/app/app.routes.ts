@@ -15,7 +15,12 @@ import { RecoveryComponent } from './features/auth/recovery.component';
 export const routes: Routes = [
   { path: '', component: LandingComponent, title: 'Statunox — Website & API monitoring' },
   { path: 'login', component: AuthComponent, data: { mode: 'login' }, title: 'Statunox — Login' },
-  { path: 'register', component: AuthComponent, data: { mode: 'register' }, title: 'Statunox — Register' },
+  {
+    path: 'register',
+    component: AuthComponent,
+    data: { mode: 'register' },
+    title: 'Statunox — Register',
+  },
   { path: 'forgot-password', component: RecoveryComponent, data: { mode: 'forgot' } },
   { path: 'reset-password', component: RecoveryComponent, data: { mode: 'reset' } },
   { path: 'verify-email', component: RecoveryComponent, data: { mode: 'verify' } },
@@ -31,8 +36,8 @@ export const routes: Routes = [
       { path: 'monitors/:id', component: MonitorDetailComponent },
       { path: 'incidents', component: IncidentsComponent },
       { path: 'settings', component: SettingsComponent },
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
-    ]
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+    ],
   },
-  { path: '**', component: NotFoundComponent, title: 'Statunox — 404' }
+  { path: '**', component: NotFoundComponent, title: 'Statunox — 404' },
 ];

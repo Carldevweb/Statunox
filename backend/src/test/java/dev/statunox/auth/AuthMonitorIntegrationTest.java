@@ -22,10 +22,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -34,135 +34,159 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @AutoConfigureMockMvc
 @Testcontainers(disabledWithoutDocker = true)
 class AuthMonitorIntegrationTest {
-    private static final String PASSWORD = "A-strong-password-123";
+  private static final String PASSWORD = "A-strong-password-123";
 
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
+  @Container @ServiceConnection
+  static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
-    @Autowired
-    MockMvc mvc;
+  @Autowired MockMvc mvc;
 
-    @Autowired
-    EmailCopyCatalog emailCopy;
+  @Autowired EmailCopyCatalog emailCopy;
 
-    @MockitoBean
-    EmailProvider emailProvider;
+  @MockitoBean EmailProvider emailProvider;
 
-    @Test
-    void authenticatesIsolatesAccountsAndRotatesRefreshSessions() throws Exception {
-        Session owner = register("Owner");
-        verify(emailProvider).send(eq(owner.email()), eq(emailCopy.text(Language.EN, "registration.subject")),
-            anyString(), anyString());
-        clearInvocations(emailProvider);
+  @Test
+  void authenticatesIsolatesAccountsAndRotatesRefreshSessions() throws Exception {
+    Session owner = register("Owner");
+    verify(emailProvider)
+        .send(
+            eq(owner.email()),
+            eq(emailCopy.text(Language.EN, "registration.subject")),
+            anyString(),
+            anyString());
+    clearInvocations(emailProvider);
 
-        mvc.perform(post("/api/auth/login")
+    mvc.perform(
+            post("/api/auth/login")
                 .header("User-Agent", "Statunox integration test")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+                .content(
+                    """
                     {
                       "email": "%s",
                       "password": "%s"
                     }
-                    """.formatted(owner.email(), PASSWORD)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.email").value(owner.email()));
-        verify(emailProvider).send(eq(owner.email()), eq(emailCopy.text(Language.EN, "login.subject")),
-            anyString(), anyString());
-        clearInvocations(emailProvider);
+                    """
+                        .formatted(owner.email(), PASSWORD)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.email").value(owner.email()));
+    verify(emailProvider)
+        .send(
+            eq(owner.email()),
+            eq(emailCopy.text(Language.EN, "login.subject")),
+            anyString(),
+            anyString());
+    clearInvocations(emailProvider);
 
-        mvc.perform(post("/api/auth/forgot-password")
+    mvc.perform(
+            post("/api/auth/forgot-password")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+                .content(
+                    """
                     {"email": "%s"}
-                    """.formatted(owner.email())))
-            .andExpect(status().isAccepted());
-        verify(emailProvider).send(eq(owner.email()), eq(emailCopy.text(Language.EN, "passwordReset.subject")),
-            anyString(), anyString());
+                    """
+                        .formatted(owner.email())))
+        .andExpect(status().isAccepted());
+    verify(emailProvider)
+        .send(
+            eq(owner.email()),
+            eq(emailCopy.text(Language.EN, "passwordReset.subject")),
+            anyString(),
+            anyString());
 
-        mvc.perform(get("/api/auth/me").with(cookies(owner.access())))
-            .andExpect(status().isOk());
-        Csrf csrf = csrf(owner.access());
+    mvc.perform(get("/api/auth/me").with(cookies(owner.access()))).andExpect(status().isOk());
+    Csrf csrf = csrf(owner.access());
 
-        MvcResult created = mvc.perform(post("/api/monitors")
-                .with(cookies(owner.access(), csrf.cookie()))
-                .header("X-XSRF-TOKEN", csrf.cookie().getValue())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {
-                      "name": "Public API",
-                      "url": "https://1.1.1.1",
-                      "enabled": false,
-                      "frequencyMinutes": 5,
-                      "expectedStatus": 200,
-                      "degradedThresholdMs": 1000
-                    }
-                    """))
+    MvcResult created =
+        mvc.perform(
+                post("/api/monitors")
+                    .with(cookies(owner.access(), csrf.cookie()))
+                    .header("X-XSRF-TOKEN", csrf.cookie().getValue())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {
+                          "name": "Public API",
+                          "url": "https://1.1.1.1",
+                          "enabled": false,
+                          "frequencyMinutes": 5,
+                          "expectedStatus": 200,
+                          "degradedThresholdMs": 1000
+                        }
+                        """))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.name").value("Public API"))
             .andExpect(jsonPath("$.status").value("PAUSED"))
             .andExpect(jsonPath("$.availability30d").value(0.0))
             .andReturn();
 
-        UUID monitorId = UUID.fromString(JsonPath.read(created.getResponse().getContentAsString(), "$.id"));
-        mvc.perform(get("/api/monitors/{id}", monitorId).with(cookies(owner.access())))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(monitorId.toString()));
+    UUID monitorId =
+        UUID.fromString(JsonPath.read(created.getResponse().getContentAsString(), "$.id"));
+    mvc.perform(get("/api/monitors/{id}", monitorId).with(cookies(owner.access())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(monitorId.toString()));
 
-        Session outsider = register("Outsider");
-        mvc.perform(get("/api/monitors/{id}", monitorId).with(cookies(outsider.access())))
-            .andExpect(status().isNotFound());
+    Session outsider = register("Outsider");
+    mvc.perform(get("/api/monitors/{id}", monitorId).with(cookies(outsider.access())))
+        .andExpect(status().isNotFound());
 
-        MvcResult refreshed = mvc.perform(post("/api/auth/refresh").with(cookies(owner.refresh())))
+    MvcResult refreshed =
+        mvc.perform(post("/api/auth/refresh").with(cookies(owner.refresh())))
             .andExpect(status().isOk())
             .andReturn();
-        Cookie rotatedRefresh = cookie(refreshed, "STATUNOX_REFRESH");
-        assertThat(rotatedRefresh.getValue()).isNotEqualTo(owner.refresh().getValue());
+    Cookie rotatedRefresh = cookie(refreshed, "STATUNOX_REFRESH");
+    assertThat(rotatedRefresh.getValue()).isNotEqualTo(owner.refresh().getValue());
 
-        mvc.perform(post("/api/auth/refresh").with(cookies(owner.refresh())))
-            .andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/auth/refresh").with(cookies(rotatedRefresh)))
-            .andExpect(status().isOk());
-    }
+    mvc.perform(post("/api/auth/refresh").with(cookies(owner.refresh())))
+        .andExpect(status().isUnauthorized());
+    mvc.perform(post("/api/auth/refresh").with(cookies(rotatedRefresh))).andExpect(status().isOk());
+  }
 
-    private Session register(String displayName) throws Exception {
-        String email = displayName.toLowerCase() + "-" + UUID.randomUUID() + "@example.com";
-        MvcResult result = mvc.perform(post("/api/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {
-                      "displayName": "%s",
-                      "email": "%s",
-                      "password": "%s",
-                      "language": "EN"
-                    }
-                    """.formatted(displayName, email, PASSWORD)))
+  private Session register(String displayName) throws Exception {
+    String email = displayName.toLowerCase() + "-" + UUID.randomUUID() + "@example.com";
+    MvcResult result =
+        mvc.perform(
+                post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {
+                          "displayName": "%s",
+                          "email": "%s",
+                          "password": "%s",
+                          "language": "EN"
+                        }
+                        """
+                            .formatted(displayName, email, PASSWORD)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.email").value(email))
             .andReturn();
-        return new Session(cookie(result, "STATUNOX_ACCESS"), cookie(result, "STATUNOX_REFRESH"), email);
-    }
+    return new Session(
+        cookie(result, "STATUNOX_ACCESS"), cookie(result, "STATUNOX_REFRESH"), email);
+  }
 
-    private Csrf csrf(Cookie access) throws Exception {
-        MvcResult result = mvc.perform(get("/api/auth/csrf").with(cookies(access)))
+  private Csrf csrf(Cookie access) throws Exception {
+    MvcResult result =
+        mvc.perform(get("/api/auth/csrf").with(cookies(access)))
             .andExpect(status().isOk())
             .andReturn();
-        return new Csrf(cookie(result, "XSRF-TOKEN"));
-    }
+    return new Csrf(cookie(result, "XSRF-TOKEN"));
+  }
 
-    private static Cookie cookie(MvcResult result, String name) {
-        Cookie cookie = result.getResponse().getCookie(name);
-        if (cookie == null) throw new AssertionError("Missing " + name + " cookie");
-        return cookie;
-    }
+  private static Cookie cookie(MvcResult result, String name) {
+    Cookie cookie = result.getResponse().getCookie(name);
+    if (cookie == null) throw new AssertionError("Missing " + name + " cookie");
+    return cookie;
+  }
 
-    private static RequestPostProcessor cookies(Cookie... cookies) {
-        return request -> {
-            request.setCookies(cookies);
-            return request;
-        };
-    }
+  private static RequestPostProcessor cookies(Cookie... cookies) {
+    return request -> {
+      request.setCookies(cookies);
+      return request;
+    };
+  }
 
-    private record Session(Cookie access, Cookie refresh, String email) {}
-    private record Csrf(Cookie cookie) {}
+  private record Session(Cookie access, Cookie refresh, String email) {}
+
+  private record Csrf(Cookie cookie) {}
 }

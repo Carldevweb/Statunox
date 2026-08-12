@@ -6,7 +6,7 @@ import { AuthService } from './core/auth.service';
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
   private readonly auth = inject(AuthService);

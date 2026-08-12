@@ -10,16 +10,16 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4200',
     channel: 'chromium',
-    trace: 'on-first-retry'
+    trace: 'on-first-retry',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } }
+    { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
     command: 'npm run start -- --host 127.0.0.1',
     url: 'http://127.0.0.1:4200',
     reuseExistingServer: !process.env['CI'],
-    timeout: 120_000
-  }
+    timeout: 120_000,
+  },
 });

@@ -7,7 +7,7 @@ const user = {
   language: 'EN',
   timezone: 'Europe/Paris',
   emailNotificationsEnabled: true,
-  emailVerified: true
+  emailVerified: true,
 };
 
 const monitor = {
@@ -23,7 +23,7 @@ const monitor = {
   lastResponseTimeMs: 184,
   lastCheckedAt: '2026-07-27T12:00:00Z',
   createdAt: '2026-07-20T12:00:00Z',
-  availability30d: 99.98
+  availability30d: 99.98,
 };
 
 const metricResponse = {
@@ -35,9 +35,19 @@ const metricResponse = {
   totalChecks: 2,
   successfulChecks: 2,
   points: [
-    { timestamp: '2026-07-27T10:00:00Z', averageResponseMs: 198, availability: 100, totalChecks: 1 },
-    { timestamp: '2026-07-27T12:00:00Z', averageResponseMs: 184, availability: 100, totalChecks: 1 }
-  ]
+    {
+      timestamp: '2026-07-27T10:00:00Z',
+      averageResponseMs: 198,
+      availability: 100,
+      totalChecks: 1,
+    },
+    {
+      timestamp: '2026-07-27T12:00:00Z',
+      averageResponseMs: 184,
+      availability: 100,
+      totalChecks: 1,
+    },
+  ],
 };
 
 async function mockAuthenticatedApi(page: Page): Promise<void> {
@@ -46,32 +56,41 @@ async function mockAuthenticatedApi(page: Page): Promise<void> {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
-    const respond = (body: unknown, status = 200) => route.fulfill({
-      status,
-      contentType: 'application/json',
-      body: JSON.stringify(body)
-    });
+    const respond = (body: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: 'application/json',
+        body: JSON.stringify(body),
+      });
 
     if (path === '/api/auth/me') return respond(user);
     if (path === '/api/auth/csrf') return respond({ token: 'test-csrf-token' });
     if (path === '/api/monitors/monitor-1/checks' && request.method() === 'POST') {
       manualCheckRan = true;
-      return respond({ ...monitor, lastResponseTimeMs: 172, lastCheckedAt: '2026-07-27T12:05:00Z' });
+      return respond({
+        ...monitor,
+        lastResponseTimeMs: 172,
+        lastCheckedAt: '2026-07-27T12:05:00Z',
+      });
     }
     if (path === '/api/monitors/monitor-1/checks') {
-      const content = [{
-        id: manualCheckRan ? 'check-2' : 'check-1',
-        checkedAt: manualCheckRan ? '2026-07-27T12:05:00Z' : '2026-07-27T12:00:00Z',
-        available: true,
-        httpStatus: 200,
-        responseTimeMs: manualCheckRan ? 172 : 184
-      }];
+      const content = [
+        {
+          id: manualCheckRan ? 'check-2' : 'check-1',
+          checkedAt: manualCheckRan ? '2026-07-27T12:05:00Z' : '2026-07-27T12:00:00Z',
+          available: true,
+          httpStatus: 200,
+          responseTimeMs: manualCheckRan ? 172 : 184,
+        },
+      ];
       return respond({ content, totalElements: content.length, totalPages: 1, number: 0 });
     }
     if (path === '/api/monitors/monitor-1/metrics') {
-      return respond(manualCheckRan
-        ? { ...metricResponse, averageResponseMs: 182, totalChecks: 3, successfulChecks: 3 }
-        : metricResponse);
+      return respond(
+        manualCheckRan
+          ? { ...metricResponse, averageResponseMs: 182, totalChecks: 3, successfulChecks: 3 }
+          : metricResponse,
+      );
     }
     if (path === '/api/monitors/monitor-1') return respond(monitor);
     if (path === '/api/events') return route.abort();
@@ -79,7 +98,9 @@ async function mockAuthenticatedApi(page: Page): Promise<void> {
   });
 }
 
-test('authenticated user sees real monitor metrics and can run a manual check', async ({ page }) => {
+test('authenticated user sees real monitor metrics and can run a manual check', async ({
+  page,
+}) => {
   await mockAuthenticatedApi(page);
   await page.goto('/app/monitors/monitor-1', { waitUntil: 'domcontentloaded' });
 
@@ -95,20 +116,34 @@ test('authenticated user sees real monitor metrics and can run a manual check', 
 });
 
 test('authenticated pages show an API failure instead of demo data', async ({ page }) => {
-  await page.route('**/api/**', route => {
+  await page.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/auth/me') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(user),
+      });
     }
     if (path === '/api/auth/csrf') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"token":"test"}' });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{"token":"test"}',
+      });
     }
-    return route.fulfill({ status: 503, contentType: 'application/json', body: '{"code":"UNAVAILABLE"}' });
+    return route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: '{"code":"UNAVAILABLE"}',
+    });
   });
 
   await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
 
-  await expect(page.getByRole('heading', { name: 'Service temporarily unavailable' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Service temporarily unavailable' }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(page.getByText(/Demo preview/i)).toHaveCount(0);
 });

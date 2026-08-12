@@ -19,25 +19,31 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/users/me")
 public class UserController {
-    private final CurrentUser currentUser;
-    public UserController(CurrentUser currentUser) { this.currentUser = currentUser; }
+  private final CurrentUser currentUser;
 
-    @PatchMapping
-    @Transactional
-    UserResponse update(@Valid @RequestBody SettingsRequest request) {
-        User user = currentUser.require();
-        try {
-            ZoneId.of(request.timezone());
-        } catch (DateTimeException exception) {
-            throw ApiException.badRequest("TIMEZONE_INVALID");
-        }
-        user.setDisplayName(request.displayName().strip());
-        user.setLanguage(request.language());
-        user.setTimezone(request.timezone());
-        user.setEmailNotificationsEnabled(request.emailNotificationsEnabled());
-        return AuthService.response(user);
+  public UserController(CurrentUser currentUser) {
+    this.currentUser = currentUser;
+  }
+
+  @PatchMapping
+  @Transactional
+  UserResponse update(@Valid @RequestBody SettingsRequest request) {
+    User user = currentUser.require();
+    try {
+      ZoneId.of(request.timezone());
+    } catch (DateTimeException exception) {
+      throw ApiException.badRequest("TIMEZONE_INVALID");
     }
+    user.setDisplayName(request.displayName().strip());
+    user.setLanguage(request.language());
+    user.setTimezone(request.timezone());
+    user.setEmailNotificationsEnabled(request.emailNotificationsEnabled());
+    return AuthService.response(user);
+  }
 
-    public record SettingsRequest(@NotBlank @Size(max = 80) String displayName, @NotNull Language language,
-                                  @NotBlank @Size(max = 64) String timezone, boolean emailNotificationsEnabled) {}
+  public record SettingsRequest(
+      @NotBlank @Size(max = 80) String displayName,
+      @NotNull Language language,
+      @NotBlank @Size(max = 64) String timezone,
+      boolean emailNotificationsEnabled) {}
 }
