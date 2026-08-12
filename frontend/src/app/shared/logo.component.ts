@@ -14,15 +14,9 @@ import { RouterLink } from '@angular/router';
       @if (wordmark) { <span class="wordmark">Statunox</span> }
     </a>
   `,
-  styles: [`
-    .logo-wrap { display:inline-flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; }
-    .mark { display:grid; place-items:center; border-radius:12px; background:var(--primary); box-shadow:0 10px 25px rgba(110,139,255,.25); }
-    svg { width:76%; height:76%; fill:none; stroke:var(--signal); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-    .wordmark { font-size:20px; font-weight:750; letter-spacing:-.5px; }
-  `]
+  styleUrl: './logo.component.scss'
 })
 export class LogoComponent {
   @Input() size = 42;
   @Input() wordmark = true;
 }
-

@@ -41,16 +41,7 @@ import { MetricPoint, Metrics } from '../core/models';
       }
     </div>
   `,
-  styles: [`
-    .chart { position:relative; height:230px; padding:8px 4px 20px 42px; }
-    svg { width:100%; height:190px; overflow:visible; }
-    .grid line { stroke:var(--border); stroke-width:1; stroke-dasharray:4 7; opacity:.65; }
-    .line { fill:none; stroke:var(--primary); stroke-width:4; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 0 7px rgba(110,139,255,.35)); }
-    circle.last { fill:var(--primary); }.halo { fill:rgba(110,139,255,.15); }.failure { fill:var(--danger); stroke:var(--surface); stroke-width:2; }
-    .axis { position:absolute; inset:8px auto 31px 0; display:flex; flex-direction:column; justify-content:space-between; color:var(--muted); font-size:9px; }
-    .labels { display:flex; justify-content:space-between; color:var(--muted); font-size:9px; }
-    .empty { height:205px; display:grid; place-items:center; color:var(--muted); font-size:11px; text-align:center; }
-  `]
+  styleUrl: './response-chart.component.scss'
 })
 export class ResponseChartComponent {
   readonly i18n = inject(I18nService);

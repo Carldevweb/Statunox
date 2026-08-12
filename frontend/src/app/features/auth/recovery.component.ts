@@ -34,16 +34,7 @@ import { LogoComponent } from '../../shared/logo.component';
       </main>
     </div>
   `,
-  styles: [`
-    .page { min-height:100vh; background:radial-gradient(circle,rgba(110,139,255,.11),transparent 30%),var(--background); }
-    header { width:min(1100px,calc(100% - 36px)); height:88px; margin:auto; display:flex; align-items:center; justify-content:space-between; }
-    main { width:min(430px,calc(100% - 32px)); margin:11vh auto 0; padding:34px; border:1px solid var(--border); border-radius:18px; background:var(--surface); box-shadow:var(--shadow); text-align:center; }
-    .signal { width:52px; height:52px; margin:auto; display:grid; place-items:center; border-radius:15px; color:var(--signal); background:rgba(56,217,197,.1); font-size:23px; }
-    h1 { margin:20px 0 8px; font-size:23px; } p { margin:0 0 24px; color:var(--muted); font-size:12px; line-height:1.6; }.error { color:var(--danger); }
-    form { display:grid; gap:18px; text-align:left; } label { display:grid; gap:8px; } label span { font-size:11px; font-weight:650; } input { width:100%; height:52px; padding:0 14px; border:1px solid var(--border); border-radius:10px; outline:0; color:var(--text); background:var(--background); } input:focus { border:2px solid var(--primary); } small { color:var(--muted); font-size:10px; }
-    button { height:50px; border:0; border-radius:10px; color:var(--text); background:var(--primary); font-weight:700; cursor:pointer; }.back { margin-top:22px; display:inline-block; color:var(--muted); font-size:11px; text-decoration:none; }
-    @media(max-width:480px) { main { padding:28px 18px; } }
-  `]
+  styleUrl: './recovery.component.scss'
 })
 export class RecoveryComponent {
   private readonly http = inject(HttpClient);
