@@ -1,0 +1,12 @@
+.env
+.idea/
+.vscode/
+.npm-cache/
+.certs/
+**/.m2/
+**/node_modules/
+**/dist/
+**/target/
+**/test-results/
+**/playwright-report/
+*.log

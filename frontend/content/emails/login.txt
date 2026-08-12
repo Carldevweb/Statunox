@@ -1,0 +1,13 @@
+{{greeting}}
+
+{{message}}
+
+{{dateLabel}}: {{date}}
+{{ipLabel}}: {{ip}}
+{{deviceLabel}}: {{device}}
+
+{{afterDetails}}
+
+{{link}}
+
+{{note}}

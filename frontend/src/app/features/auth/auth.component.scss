@@ -1,0 +1,17 @@
+.auth-page { min-height:100vh; background:radial-gradient(circle at 20% 55%,rgba(56,217,197,.07),transparent 30%),radial-gradient(circle at 80% 20%,rgba(110,139,255,.11),transparent 30%),var(--background); }
+header { width:min(1120px,calc(100% - 40px)); height:90px; margin:auto; display:flex; align-items:center; justify-content:space-between; }
+main { width:min(930px,calc(100% - 40px)); min-height:calc(100vh - 130px); margin:auto; display:grid; grid-template-columns:1fr 420px; gap:110px; align-items:center; }
+.auth-copy { align-self:center; }.pulse { width:12px; height:12px; display:block; border-radius:50%; background:var(--signal); box-shadow:0 0 22px var(--signal); }
+h1 { max-width:420px; margin:25px 0 14px; font-size:48px; line-height:1.08; letter-spacing:-2px; }
+.auth-copy p { max-width:380px; color:var(--muted); font-size:15px; line-height:1.6; }
+form { padding:34px; display:grid; gap:20px; border:1px solid var(--border); border-radius:18px; background:rgba(13,24,36,.92); box-shadow:var(--shadow); }
+label { display:grid; gap:8px; } label > span { font-size:12px; font-weight:650; }
+input { width:100%; height:52px; padding:0 14px; border:1px solid var(--border); border-radius:10px; outline:0; color:var(--text); background:var(--background); font:13px Inter,sans-serif; }
+input:focus { border:2px solid var(--primary); } input.ng-invalid.ng-touched { border-color:var(--danger); }
+label small { color:var(--muted); font-size:10px; }
+.submit { width:100%; height:52px; display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:10px; color:var(--text); background:var(--primary); font:700 14px Inter,sans-serif; cursor:pointer; }
+.submit:disabled { opacity:.55; cursor:wait; }.error { padding:12px; border:1px solid rgba(255,107,122,.4); border-radius:10px; color:var(--danger); background:rgba(255,107,122,.08); font-size:11px; }
+.alternate { color:var(--muted); font-size:12px; text-align:center; }.alternate a { margin-left:5px; color:var(--primary); font-weight:700; text-decoration:none; }
+.forgot { margin-top:-10px; color:var(--primary); font-size:11px; font-weight:650; text-align:right; text-decoration:none; }
+@media (max-width:800px) { main { grid-template-columns:1fr; gap:30px; padding:45px 0; }.auth-copy { text-align:center; }.pulse { margin:auto; } h1 { margin-inline:auto; font-size:38px; }.auth-copy p { margin-inline:auto; } form { width:100%; max-width:440px; margin:auto; } }
+@media (max-width:480px) { header,main { width:calc(100% - 28px); } form { padding:24px 18px; } .auth-copy { display:none; } }
