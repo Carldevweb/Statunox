@@ -43,22 +43,31 @@ Le dépôt est organisé ainsi :
 
 ```text
 .
-├── backend/                 API Java 21 / Spring Boot
+├── backend/                 Monolithe modulaire Java 21 / Spring Boot
 │   └── src/main/java/dev/statunox/
-│       ├── auth/            Sessions et récupération de compte
-│       ├── checks/          Client HTTP, planification et rétention
-│       ├── dashboard/       Agrégats et flux SSE
-│       ├── incidents/       Cycle de vie des incidents
-│       ├── monitors/        CRUD et règles métier
-│       ├── notifications/   Fournisseurs et journal d'envoi
+│       ├── auth/            API, application, domaine et infrastructure
+│       ├── checks/          API, application, domaine et infrastructure
+│       ├── dashboard/       API et orchestration du tableau de bord
+│       ├── incidents/       API, application, domaine et infrastructure
+│       ├── monitors/        API, application, domaine et infrastructure
+│       ├── notifications/   Port e-mail, domaine et adaptateurs
+│       ├── users/           API, domaine et persistance
 │       ├── security/        JWT, cookies, CSRF, CORS et anti-SSRF
-│       └── users/           Profil et préférences
-├── frontend/                SPA Angular standalone et textes éditoriaux
+│       ├── common/          Contrats réellement transversaux
+│       └── config/          Configuration Spring
+├── frontend/                SPA Angular organisée par fonctionnalités
+│   ├── src/app/core/        Services et contrats transversaux
+│   ├── src/app/features/    Fonctionnalités et routes chargées à la demande
+│   ├── src/app/layout/      Structure de l'espace authentifié
+│   ├── src/app/shared/      Composants réutilisables
 │   └── content/emails/      Contenu FR/EN des e-mails transactionnels
+├── docs/architecture.md     Décisions et règles d'architecture
 ├── .github/workflows/       Pipeline CI
 ├── scripts/                 Utilitaires locaux non applicatifs
 └── docker-compose.yml       Stack complète
 ```
+
+Les frontières et règles de dépendance sont détaillées dans [`docs/architecture.md`](docs/architecture.md).
 
 ## Modèle de données
 

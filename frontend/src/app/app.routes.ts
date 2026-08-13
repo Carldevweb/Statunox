@@ -1,43 +1,51 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
-import { AppShellComponent } from './layout/app-shell.component';
-import { AuthComponent } from './features/auth/auth.component';
-import { DashboardComponent } from './features/dashboard/dashboard.component';
-import { IncidentsComponent } from './features/incidents/incidents.component';
-import { LandingComponent } from './features/landing/landing.component';
-import { MonitorFormComponent } from './features/monitors/monitor-form.component';
-import { MonitorDetailComponent } from './features/monitors/monitor-detail.component';
-import { MonitorsComponent } from './features/monitors/monitors.component';
-import { SettingsComponent } from './features/settings/settings.component';
-import { NotFoundComponent } from './features/errors/not-found.component';
-import { RecoveryComponent } from './features/auth/recovery.component';
+import { AUTH_ROUTES } from './features/auth/auth.routes';
+import { MONITOR_ROUTES } from './features/monitors/monitor.routes';
 
 export const routes: Routes = [
-  { path: '', component: LandingComponent, title: 'Statunox — Website & API monitoring' },
-  { path: 'login', component: AuthComponent, data: { mode: 'login' }, title: 'Statunox — Login' },
   {
-    path: 'register',
-    component: AuthComponent,
-    data: { mode: 'register' },
-    title: 'Statunox — Register',
+    path: '',
+    loadComponent: () =>
+      import('./features/landing/landing.component').then((module) => module.LandingComponent),
+    title: 'Statunox — Website & API monitoring',
   },
-  { path: 'forgot-password', component: RecoveryComponent, data: { mode: 'forgot' } },
-  { path: 'reset-password', component: RecoveryComponent, data: { mode: 'reset' } },
-  { path: 'verify-email', component: RecoveryComponent, data: { mode: 'verify' } },
+  ...AUTH_ROUTES,
   {
     path: 'app',
-    component: AppShellComponent,
+    loadComponent: () =>
+      import('./layout/app-shell.component').then((module) => module.AppShellComponent),
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'monitors', component: MonitorsComponent },
-      { path: 'monitors/new', component: MonitorFormComponent },
-      { path: 'monitors/:id/edit', component: MonitorFormComponent },
-      { path: 'monitors/:id', component: MonitorDetailComponent },
-      { path: 'incidents', component: IncidentsComponent },
-      { path: 'settings', component: SettingsComponent },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then(
+            (module) => module.DashboardComponent,
+          ),
+      },
+      ...MONITOR_ROUTES,
+      {
+        path: 'incidents',
+        loadComponent: () =>
+          import('./features/incidents/incidents.component').then(
+            (module) => module.IncidentsComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/settings.component').then(
+            (module) => module.SettingsComponent,
+          ),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },
-  { path: '**', component: NotFoundComponent, title: 'Statunox — 404' },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./features/errors/not-found.component').then((module) => module.NotFoundComponent),
+    title: 'Statunox — 404',
+  },
 ];

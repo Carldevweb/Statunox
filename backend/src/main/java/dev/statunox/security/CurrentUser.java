@@ -1,8 +1,8 @@
 package dev.statunox.security;
 
 import dev.statunox.common.api.ApiException;
-import dev.statunox.users.User;
-import dev.statunox.users.UserRepository;
+import dev.statunox.users.domain.User;
+import dev.statunox.users.infrastructure.UserRepository;
 import java.util.UUID;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;

@@ -11,9 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import dev.statunox.notifications.EmailCopyCatalog;
-import dev.statunox.notifications.EmailProvider;
-import dev.statunox.users.Language;
+import dev.statunox.notifications.application.EmailCopyCatalog;
+import dev.statunox.notifications.application.port.EmailProvider;
+import dev.statunox.users.domain.Language;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
